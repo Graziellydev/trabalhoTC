@@ -1,27 +1,52 @@
-# trabalhoTC
-Implementar a Linguagem L, vista em sala de aula.
-ATIVIDADE DE TEORIA DA COMPUTAÇÃO
-Prof. Alexandre Arruda
-● A atividade pode ser feita em equipe com no máximo 3 pessoas (mais que isso
-implicará redução da nota em 20% por membro);
-● Plágios não serão permitidos (reprovação sem conexão e/ou escala);
-● Data de entrega: 06/12/2026 (via atividade no SIGAA).
-O trabalho é composto de duas opções
-1. Implementar a Linguagem L, vista em sala de aula.
-Você e sua equipe deverá implementar a linguagem de programação L que possui 3
-comando:
-V ← V + 1
-V ← V - 1
-IF V ≠ 0 GOTO L
-Tenha em mente que a linguagem L possui três tipos de variáveis: as entradas (Xi),
-variáveis locais (Zi) e a saída (Y). Seu programa ao carregar deverá informar os
-valores de Xi como entrada. Por exemplo:
-./seu_programa 10 100 7 8
-Irá carregar os valores X1 = 10, X2 = 100, X3 = 7 e X4 = 8.
-Também poderá ser fornecida uma opção que imprime o snapshot das variáveis a
-cada execução de comando. Por exemplo, ao executar:
-./seu_programa -v 10 100 7 8
-seu programa irá imprimir o estado das variáveis após a execução de cada linha de
-comando.
-Dê exemplos de execução, como, por exemplo, as funções vistas em sala, tais
-como: realizar soma e multiplicação de duas variáveis fornecidas como entradas.
+# Interpretador da Linguagem L
+
+Projeto da atividade de Teoria da Computacao. O interpretador foi escrito em Python e executa arquivos de programa com a sintaxe da Linguagem L.
+
+## Comandos aceitos
+
+- `V <- V + 1`: incrementa uma variavel.
+- `V <- V - 1`: decrementa uma variavel. Como as variaveis sao nao-negativas, decrementar zero mantem o valor em zero.
+- `IF V != 0 GOTO L`: se `V` for diferente de zero, desvia para o comando marcado com `[L]`.
+
+As variaveis de entrada sao `X1`, `X2`, `X3` etc.; as locais sao `Z1`, `Z2` etc.; e a saida e `Y`. Variaveis ainda nao inicializadas comecam em zero. Tambem sao aceitos `X` como apelido de `X1` e `Z` como apelido de `Z1`.
+
+## Como executar
+
+Na pasta `trabalhoTC-main`, execute:
+
+```bash
+python main.py exemplos/adicao.l 7 5
+python main.py exemplos/multiplicacao.l 7 5
+```
+
+A primeira entrada vira `X1`, a segunda vira `X2`, e assim por diante. A resposta e exibida em `Y`.
+
+Para acompanhar o estado das variaveis depois de cada instrucao:
+
+```bash
+python main.py exemplos/adicao.l -v 7 5
+```
+
+## Programas de exemplo
+
+- `exemplos/adicao.l`: soma `X1 + X2` em `Y`. As entradas sao consumidas e ficam em zero ao final.
+- `exemplos/multiplicacao.l`: multiplica `X1 * X2` em `Y`. As entradas sao preservadas ao final; `Z1` e usado como contador temporario e retorna a zero.
+
+Os dois programas funcionam tambem quando uma ou ambas as entradas sao zero. `Z2` e inicializada com um e usada como condicao sempre verdadeira. Isso permite simular um salto incondicional usando apenas o comando condicional disponivel na linguagem.
+
+## Testes 
+
+Os testes verificam soma e multiplicacao com entradas positivas e zero, preservacao das entradas na multiplicacao, rotulos repetidos/inexistentes, entradas invalidas, limite de execucao e o exemplo original `teste1.l`.
+
+## Estrutura
+
+```text
+trabalhoTC-main/
+|-- main.py
+|-- README.md
+|-- exemplos/
+|   |-- adicao.l
+|   `-- multiplicacao.l
+`-- testes/
+    |-- teste1.l
+```
