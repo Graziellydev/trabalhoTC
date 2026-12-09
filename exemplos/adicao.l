@@ -1,5 +1,3 @@
-# Soma X1 + X2 em Y. Ao final, X1 e X2 ficam zeradas.
-# Z2 funciona como uma condicao sempre verdadeira para saltos incondicionais.
 Z2 <- Z2 + 1
 IF X1 != 0 GOTO L1
 IF Z2 != 0 GOTO L2
