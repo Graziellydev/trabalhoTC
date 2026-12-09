@@ -2,30 +2,28 @@ import re #importa a biblioteca de expressão regular, a gente vai usar para val
 import sys #sem esse import teriamos que usar input, com o sys dá pra ler os argumentos direto do terminal
 
 def ler_entradas(argv):
-    args = argv[1:]
-    if not args:
-        raise ValueError("Uso: python main.py arquivo -v X1 X2 ...")
+    args = argv[1:] #só vê o que foi passado após o nome do arquivo (os proprios args)
 
     arquivo_programa = args[0]
     restante = args[1:]
 
-    modo_snapshot = "-v" in restante
-    restante = [a for a in restante if a != "-v"]
-    variaveis = {"Y": 0}
+    modo_snapshot = "-v" in restante #recebe true se tiver o -v no comando...
+    restante = [a for a in restante if a != "-v"] #pega apenas os argumentos ( valor das var)
+    variaveis = {"Y": 0} 
 
     for indice, token in enumerate(restante, start=1):
         if not token.isdigit():
             raise ValueError(
                 f"Entrada inválida '{token}': os valores devem ser inteiros não-negativos."
             )
-        variaveis[f"X{indice}"] = int(token)
+        variaveis[f"X{indice}"] = int(token) #só converte o texto para int e salva as variaveis com o indic certo.
 
     if "X1" in variaveis:
-        variaveis["X"] = variaveis["X1"]
+        variaveis["X"] = variaveis["X1"] #padroniza
 
-    return arquivo_programa, modo_snapshot, variaveis
+    return arquivo_programa, modo_snapshot, variaveis #devolve o que é importante
 
-def obter_valor(variaveis, nome):
+def obter_valor(variaveis, nome): #salva as variaveis e se for x ou z vai ser padronizado se não passou pela função de ajuste.
     if nome == "X":
         nome = "X1"
     elif nome == "Z":
@@ -49,7 +47,7 @@ def definir_valor_naonegativo(variaveis, nome, valor):
 
 
 PADRAO_VARIAVEL = r"(Y|X\d*|Z\d*)" #padroniza variaveis, sempre maiusculo, mas com numero opcional.
-PADRAO_ROTULO = r"[A-Z]\d*" #padroniza os rotulos, sempre maisculo entre colchete e os numeros opcionais.
+PADRAO_ROTULO = r"[A-Z]\d*" #padroniza os rotulos ( ou blocos), sempre maisculo entre colchete e os numeros opcionais.
 
 REGEX_LINHA = re.compile(
     rf"^(?:\[(?P<rotulo>{PADRAO_ROTULO})\])?\s*(?P<comando>.+)$" #padroniza a linha, com rotulo opcional e comando obrigatorio, com espacos opcionais entre eles.
@@ -89,7 +87,7 @@ def carregar_programa(caminho_arquivo):
         atribuicao_completa = REGEX_ATRIBUICAO.match(comando)
         if_completo = REGEX_IF.match(comando)
 
-        if atribuicao_completa and ajustar_variavel(atribuicao_completa.group("var")) == ajustar_variavel(atribuicao_completa.group("origem")):
+        if atribuicao_completa and (ajustar_variavel(atribuicao_completa.group("var")) == ajustar_variavel(atribuicao_completa.group("origem"))):
             nome_var = ajustar_variavel(atribuicao_completa.group("var"))
             op = atribuicao_completa.group("op")
             if op is None:
