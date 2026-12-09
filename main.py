@@ -14,7 +14,7 @@ def ler_entradas(argv):
     modo_snapshot = "-v" in restante
     restante = [arg for arg in restante if arg != "-v"]
 
-    variaveis = {"Y": 0}
+    variaveis = {"Y": 0} #seta Y inicial igual a 0, e depois vai setar os X1, X2, etc, de acordo com o que o usuário passar na entrada.
     for indice, token in enumerate(restante, start=1):
         if not token.isdigit():
             raise ValueError(
@@ -23,7 +23,7 @@ def ler_entradas(argv):
         variaveis[f"X{indice}"] = int(token)
 
     if "X1" in variaveis:
-        variaveis["X"] = variaveis["X1"]
+        variaveis["X"] = variaveis["X1"] #guarda o valor de X1 em X, para usar a variável X como referência.
 
     return arquivo_programa, modo_snapshot, variaveis
 
@@ -42,7 +42,9 @@ def definir_valor_naonegativo(variaveis, nome, valor):
 
 
 PADRAO_VARIAVEL = r"(Y|X\d*|Z\d*)" #padroniza variaveis, sempre maiusculo, mas com numero opcional.
-PADRAO_ROTULO = r"[A-Z]\d*" #padroniza os rotulos, sempre maisculo entre colchete e os numeros opcionais.
+PADRAO_ROTULO = r"[A-Z]+\d*" #padroniza os rotulos, sempre maisculo entre colchete e os numeros opcionais.
+#esse + é para permitir ter mais de uma letra no rotulo, nos arquivos de teste sempre retornava erro quando
+#algum rotulo no teste tinha mais de uma letra.
 
 REGEX_LINHA = re.compile(
     rf"^(?:\[(?P<rotulo>{PADRAO_ROTULO})\])?\s*(?P<comando>.+)$" #padroniza a linha, com rotulo opcional e comando obrigatorio, com espacos opcionais entre eles.
@@ -68,7 +70,7 @@ def carregar_programa(caminho_arquivo):
         linhas = arquivo.readlines()
 
     for num_linha, linha_bruta in enumerate(linhas, start=1):
-        linha = linha_bruta.split("#", 1)[0].strip()
+        linha = linha_bruta.strip() # Lê apenas a linha bruta sem remover comentários com '#'.
         if not linha:
             continue
 
@@ -81,6 +83,8 @@ def carregar_programa(caminho_arquivo):
 
         #rotulo guarda a posicao da instrucao para onde um GOTO pode saltar.
         if rotulo:
+            if rotulo in rotulos: # Impede que o mesmo rótulo seja declarado mais de uma vez no programa.
+                raise SyntaxError(f"Rotulo duplicado '[{rotulo}]' na linha {num_linha}.")
             rotulos[rotulo] = len(instrucoes)
 
         atribuicao = REGEX_ATRIBUICAO.match(comando)
@@ -96,7 +100,7 @@ def carregar_programa(caminho_arquivo):
 
             operador = atribuicao.group("op")
             if operador is None:
-                tipo = "NOP"
+                tipo = "auto_atribuicao"
             elif "+" in operador:
                 tipo = "INCR"
             else:
@@ -150,17 +154,17 @@ def executar_instrucao(instrucao, rotulos, indice, total_instrucoes, variaveis):
     elif tipo == "DECR":
         if valor > 0:
             definir_valor_naonegativo(variaveis, var, valor - 1)
-    elif tipo == "NOP":
+    elif tipo == "auto_atribuicao": #v <- v n faz nada
         pass
     elif tipo == "IF" and valor != 0:
-        return rotulos[instrucao["destino"]]
+        return rotulos.get(instrucao["destino"], total_instrucoes) # Se o rótulo não existir, salta para o fim e encerra o programa.
 
     return indice + 1
 
 
 #executa as instruções do programa até chegar ao final.
 def executar_programa(instrucoes, rotulos, variaveis, modo_snapshot=False): #false só pra retornar apenas o Y, se não for passado o parâmetro da snapshot...
-    indice = 0
+    indice = 0 # pos da instrução na lista de rotulos
     total = len(instrucoes)
 
     if modo_snapshot:

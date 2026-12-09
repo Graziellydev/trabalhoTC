@@ -1,0 +1,8 @@
+[LOOP] IF X1 != 0 GOTO PASSO
+IF X1 != 0 GOTO LOOP
+Y <- Y
+
+[PASSO] X1 <- X1 - 1
+Y <- Y + 1
+Y <- Y + 1
+IF X1 != 0 GOTO PASSO

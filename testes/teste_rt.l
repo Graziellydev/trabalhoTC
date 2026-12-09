@@ -1,0 +1,8 @@
+[INICIO] IF X1 != 0 GOTO SOMA
+IF Z1 != 0 GOTO FIM
+
+[SOMA] X1 <- X1 - 1
+Y <- Y + 1
+IF X1 != 0 GOTO SOMA
+
+[FIM] Y <- Y
